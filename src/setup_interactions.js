@@ -10,26 +10,51 @@ import * as ct from "./controls.js"
 import cfg from "./config.js"
 import param from "./parameters.js"
 import resetparameters from "./reset_parameters.js"
-import {iterate,initialize,update} from "./simulation.js"
+import {go,initialize} from "./simulation.js"
+import styles from "./styles.module.css"
+import {format, style} from "d3"
 
-var timer = {}
 
-// this defines a startstop simulation function that execute the function iterate() that is defined in simulation.js
-// it also uses information defined in config.js, in this case the delay time between iteration steps.
 
-const startstop = (display,config) => {
-	ct.go.value() == 1 ? timer = interval(()=>iterate(display,config),cfg.simulation.delay) : timer.stop()
 
+const startstop = (choice,display,controls,config) => {
+	param.vaccination_strategy=choice;
+	if(ct.buttons[choice].value() == 1) {
+		go(display,config);
+		controls.select("#button_random").classed(styles.inactive, choice!=0);
+		controls.select("#button_strongly").classed(styles.inactive, choice!=1);
+		controls.select("#button_neighbor").classed(styles.inactive, choice!=2);
+		controls.selectAll("."+styles.button_label).classed(styles.inactive, true);
+	
+	} else {
+		initialize(display,config);
+		controls.select("#button_random").classed(styles.inactive, false);
+		controls.select("#button_strongly").classed(styles.inactive, false);
+		controls.select("#button_neighbor").classed(styles.inactive, false);
+		controls.selectAll("."+styles.button_label).classed(styles.inactive, false);
+	}
 }
 
-// this function is called by index.js to connect actions and update functions to the explorables.
-// once this is called, all widgets are usable in the controls panel
 
 export default (display,controls,config) => {
-	
-	ct.reset.update(()=>resetparameters(controls))	// one button gets the resetparameters() method defined in resetparameters.js
-	ct.go.update(() => startstop(display,config)) // one button gets the startstop function defined above
-	ct.setup.update(() => initialize(display,config)) // this once gets the initialize() method defined in simulation.js
-	param.number_of_particles.widget.update(()=>initialize(display,config)) // here we say that if a specific parameter is changed, in this case the number of particles, we also re_initialize the system (model and visuals)	
+	ct.buttons[0].update(() => startstop(0,display,controls,config))
+	ct.buttons[1].update(() => startstop(1,display,controls,config))
+	ct.buttons[2].update(() => startstop(2,display,controls,config))
+	param.network_type.widget.update(() => {
+		initialize(display,config)		
+		if(ct.buttons[0].value()==1){
+			ct.buttons[0].press(controls)			
+		}
+		if(ct.buttons[1].value()==1){
+			ct.buttons[1].press(controls)			
+		}
+		if(ct.buttons[2].value()==1){
+			ct.buttons[2].press(controls)			
+		}
+	})
+	param.vaccination.widget.update(() => {
+		controls.selectAll("."+styles.vaccination_label)
+			.data([ct.sliders[0].value()])
+			.text(d=>{return "Vaccinate " + format(".2f")(d*100)+"%"});
+	})
 }
-

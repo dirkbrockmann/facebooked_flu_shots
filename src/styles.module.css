@@ -1,20 +1,75 @@
-.agent {
-	fill: black;
-}
-
 .displayPanel {
   /* Styles for the display panel */
   display: block;
+  line-height: 0;
+  box-sizing: border-box;
 }
 
 .controlPanel {
   /* Styles for the control panel */
   display: block;
+  line-height: 0;
+  box-sizing: border-box;
+}
+
+/* Ensure media children don't introduce baseline descender spacing */
+.displayPanel > canvas,
+.displayPanel > svg,
+.controlPanel > svg,
+.controlPanel > canvas {
+  display: block;
+  box-sizing: border-box;
 }
 
 
+.button_label {
+ 
+}
+
+.legend_label {
+ 
+}
+
+.inactive, .inactive * {
+  opacity: 0.0;
+  pointer-events: none;
+}
+
+.active {
+  
+}
+.edge {
+	stroke: rgb(80,80,80);
+	stroke-width:0.5px;
+}
+
+.man {
+	fill:grey;
+	stroke: black;
+}
+
+
+.vacc {
+	fill:lightblue;
+}
+
+.vaccination_label {
+ 
+}
+
+.herd {
+	fill:green;
+}
+
+.giant {
+	fill:darkred
+}
+
+
+
 @media (prefers-color-scheme: dark) {
-	.agent {
-		fill: white;
-	}
+	.vaccination_label, .button_label, .legend_label {
+		fill: lightgray;
+}
+
 }
