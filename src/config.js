@@ -3,8 +3,6 @@
 // the only place this is needed is for setting up the interactions in setup_interactions.js and in
 // controls.js
 
-import {text} from "d3";
-
 export default { 
 	widgets:{
 		slider_size: 400,
